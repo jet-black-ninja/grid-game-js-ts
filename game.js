@@ -4,7 +4,6 @@ class Game {
     this.n = n;
     this.map = this.generateMap(n, m);
     this.players = [];
-    this.destination = null;
     this.isRunning = false;
     this.gameInterval = null;
   }
@@ -18,16 +17,16 @@ class Game {
     );
     //generate goal
     const goal = this.getRandom(n, m);
-    this.destination = goal;
-    console.log(this.destination);
-    temp[goal.x][goal.y] = "X";
+    this.destination = goal; // goal is now [x, y]
+      console.log(`${this.destination} is the destination`)
+    temp[goal[0]][goal[1]] = "X";
     // generate obstacles
     const obstacleCount = Math.floor((n * m) / 8); // 1/4 of of the blocks should be obstacles
     let placed = 0;
     while (placed < obstacleCount) {
       const pos = this.getRandom(n, m);
-      if (temp[pos.x][pos.y] === 0) {
-        temp[pos.x][pos.y] = "#";
+      if (temp[pos[0]][pos[1]] === 0) {
+        temp[pos[0]][pos[1]] = "#";
         placed++;
       }
     }
@@ -48,10 +47,7 @@ class Game {
   getRandom(n, m) {
     const x = Math.floor(Math.random() * n);
     const y = Math.floor(Math.random() * m);
-    return {
-      x,
-      y,
-    };
+    return [x, y]; // return as array
   }
   addPlayer(player) {
     if (this.players.length >= this.n * this.m - (1 + (this.m * this.n) / 8)) {
@@ -61,9 +57,9 @@ class Game {
     let x, y;
     while (true) {
       const pos = this.getRandom(this.n, this.m);
-      if (this.map[pos.x][pos.y] === 0) {
-        x = pos.x;
-        y = pos.y;
+      if (this.map[pos[0]][pos[1]] === 0) {
+        x = pos[0];
+        y = pos[1];
         break;
       }
     }
@@ -91,6 +87,10 @@ class Game {
   }
   tick() {
     if (!this.isRunning) return;
+    if (!Array.isArray(this.destination) || this.destination.length !== 2) {
+      console.warn("Game destination is not set! Skipping tick.");
+      return;
+    }
     const activePlayers = this.players.filter((p) => !p.eliminated);
     if (activePlayers.length === 0) {
       console.log("No players left! game over.");
@@ -119,7 +119,7 @@ class Game {
     //with moves, we check for wins and collisions
     for (const [posKey, playersAtPos] of moves.entries()) {
       const [x, y] = posKey.split(",").map(Number);
-      if (x === this.destination.x && y === this.destination.y) {
+      if (x === this.destination[0] && y === this.destination[1]) {
         console.log(`\n ${playersAtPos[0].id} won.`);
         this.stop();
         return;
